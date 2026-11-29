@@ -21,6 +21,7 @@ async def create_task(
 
 @router.get("", response_model=list[TaskResponse], status_code=status.HTTP_200_OK)
 async def get_tasks(
+    completed: bool | None = None,
     service: TaskService = Depends(get_task_service),
     user: User = Depends(get_current_user),
 ):

@@ -5,8 +5,8 @@ class TaskService:
     def __init__(self, repository: TaskRepository):
         self.repository = repository
 
-    async def get_all_tasks(self, user_id: int):
-        return await self.repository.get_all_tasks(user_id)
+    async def get_all_tasks(self, user_id: int, completed: bool | None = None):
+        return await self.repository.get_all_tasks(user_id, completed)
 
     async def get_task_by_id(self, task_id: int, user_id: int):
         return await self.repository.get_task_by_id(task_id, user_id)
