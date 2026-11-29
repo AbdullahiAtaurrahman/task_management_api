@@ -4,7 +4,7 @@ from app.api.v1.router import router
 
 app = FastAPI()
 
-# app.include_router(router.router)
+
 app.include_router(router, prefix="/api/v1")
 
 

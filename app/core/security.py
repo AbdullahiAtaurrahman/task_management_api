@@ -2,7 +2,6 @@ import os
 from datetime import datetime, timedelta, timezone
 
 import jwt
-from jwt.exceptions import InvalidTokenError
 
 from pwdlib import PasswordHash
 

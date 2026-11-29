@@ -340,3 +340,53 @@ async def test_user_cannot_delete_another_users_task(client):
     )
 
     assert response.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_get_completed_tasks(client):
+    headers = await create_user_and_get_token(client)
+
+    task_data = valid_task_data()
+    task_data["completed"] = True
+
+    create_response = await client.post(
+        TASKS_URL,
+        json=task_data,
+        headers=headers,
+    )
+
+    assert create_response.status_code == 201
+
+    response = await client.get(
+        f"{TASKS_URL}?completed=true",
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+    assert response.json()[0]["completed"] is True
+
+
+@pytest.mark.asyncio
+async def test_completed_tasks_are_filtered_by_user(client):
+    user_a_headers = await create_user_and_get_token(client)
+    user_b_headers = await create_user_and_get_token(client)
+
+    task_data = valid_task_data()
+    task_data["completed"] = True
+
+    create_response = await client.post(
+        TASKS_URL,
+        json=task_data,
+        headers=user_a_headers,
+    )
+
+    assert create_response.status_code == 201
+
+    response = await client.get(
+        f"{TASKS_URL}?completed=true",
+        headers=user_b_headers,
+    )
+
+    assert response.status_code == 200
+    assert response.json() == []
