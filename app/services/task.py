@@ -12,9 +12,17 @@ class TaskService:
         priority: str | None = None,
         sort_order: str = "newset",
         search: str | None = None,
+        skip: int = 0,
+        limit: int = 10,
     ):
         return await self.repository.get_all_tasks(
-            user_id, completed, priority, sort_order, search
+            user_id,
+            completed,
+            priority,
+            sort_order,
+            search,
+            skip,
+            limit,
         )
 
     async def get_task_by_id(self, task_id: int, user_id: int):

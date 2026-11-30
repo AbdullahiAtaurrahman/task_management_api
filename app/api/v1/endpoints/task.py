@@ -25,11 +25,13 @@ async def get_tasks(
     priority: str | None = None,
     sort_order: str = "newest",
     search: str | None = None,
+    skip: int = 0,
+    limit: int = 10,
     service: TaskService = Depends(get_task_service),
     user: User = Depends(get_current_user),
 ):
     result = await service.get_all_tasks(
-        user.id, completed, priority, sort_order, search
+        user.id, completed, priority, sort_order, search, skip, limit
     )
 
     return result

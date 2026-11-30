@@ -15,6 +15,8 @@ class TaskRepository:
         priority: str | None = None,
         sort_order: str = "newest",
         search: str | None = None,
+        skip: int = 0,
+        limit: int = 10,
     ):
         statement = select(Task).where(Task.user_id == user_id)
 
@@ -31,6 +33,8 @@ class TaskRepository:
             statement = statement.order_by(asc(Task.created_at))
         else:
             statement = statement.order_by(desc(Task.created_at))
+
+        statement = statement.offset(skip).limit(limit)
 
         result = await self.db.execute(statement)
         tasks = result.scalars().all()
