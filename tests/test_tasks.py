@@ -498,3 +498,38 @@ async def test_get_tasks_oldest_first(client):
 
     assert tasks[0]["title"] == "First task"
     assert tasks[1]["title"] == "Second task"
+
+
+@pytest.mark.asyncio
+async def test_search_tasks_by_title(client):
+    headers = await create_user_and_get_token(client)
+
+    await client.post(
+        TASKS_URL,
+        json={
+            "title": "Complete Python project",
+            "priority": "high",
+        },
+        headers=headers,
+    )
+
+    await client.post(
+        TASKS_URL,
+        json={
+            "title": "Read a programming book",
+            "priority": "low",
+        },
+        headers=headers,
+    )
+
+    response = await client.get(
+        f"{TASKS_URL}?search=python",
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+
+    tasks = response.json()
+
+    assert len(tasks) == 1
+    assert tasks[0]["title"] == "Complete Python project"

@@ -11,9 +11,10 @@ class TaskService:
         completed: bool | None = None,
         priority: str | None = None,
         sort_order: str = "newset",
+        search: str | None = None,
     ):
         return await self.repository.get_all_tasks(
-            user_id, completed, priority, sort_order
+            user_id, completed, priority, sort_order, search
         )
 
     async def get_task_by_id(self, task_id: int, user_id: int):
