@@ -1,5 +1,5 @@
+from sqlalchemy import select, desc, asc
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
 
 from app.models import Task
 
@@ -9,15 +9,24 @@ class TaskRepository:
         self.db = db
 
     async def get_all_tasks(
-        self, user_id: int, completed: bool | None, priority: bool | None = None
+        self,
+        user_id: int,
+        completed: bool | None,
+        priority: str | None = None,
+        sort_order: str = "newest",
     ):
         statement = select(Task).where(Task.user_id == user_id)
 
         if completed is not None:
-            statement = select(Task).where(Task.completed == completed)
+            statement = statement.where(Task.completed == completed)
 
         if priority is not None:
             statement = statement.where(Task.priority == priority)
+
+        if sort_order == "oldest":
+            statement = statement.order_by(asc(Task.created_at))
+        else:
+            statement = statement.order_by(desc(Task.created_at))
 
         result = await self.db.execute(statement)
         tasks = result.scalars().all()

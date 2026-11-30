@@ -6,9 +6,15 @@ class TaskService:
         self.repository = repository
 
     async def get_all_tasks(
-        self, user_id: int, completed: bool | None = None, priority: bool | None = None
+        self,
+        user_id: int,
+        completed: bool | None = None,
+        priority: str | None = None,
+        sort_order: str = "newset",
     ):
-        return await self.repository.get_all_tasks(user_id, completed, priority)
+        return await self.repository.get_all_tasks(
+            user_id, completed, priority, sort_order
+        )
 
     async def get_task_by_id(self, task_id: int, user_id: int):
         return await self.repository.get_task_by_id(task_id, user_id)

@@ -390,3 +390,38 @@ async def test_completed_tasks_are_filtered_by_user(client):
 
     assert response.status_code == 200
     assert response.json() == []
+
+
+@pytest.mark.asyncio
+async def test_get_tasks_by_priority(client):
+    headers = await create_user_and_get_token(client)
+
+    await client.post(
+        "/api/v1/tasks",
+        json={
+            "title": "High priority task",
+            "priority": "high",
+        },
+        headers=headers,
+    )
+
+    await client.post(
+        "/api/v1/tasks",
+        json={
+            "title": "Low priority task",
+            "priority": "low",
+        },
+        headers=headers,
+    )
+
+    response = await client.get(
+        "/api/v1/tasks?priority=high",
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+
+    tasks = response.json()
+
+    assert len(tasks) == 1
+    assert tasks[0]["priority"] == "high"
