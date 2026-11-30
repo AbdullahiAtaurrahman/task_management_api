@@ -425,3 +425,76 @@ async def test_get_tasks_by_priority(client):
 
     assert len(tasks) == 1
     assert tasks[0]["priority"] == "high"
+
+
+@pytest.mark.asyncio
+async def test_get_tasks_newest_first(client):
+    headers = await create_user_and_get_token(client)
+
+    await client.post(
+        TASKS_URL,
+        json={
+            "title": "First task",
+            "priority": "low",
+        },
+        headers=headers,
+    )
+
+    await client.post(
+        TASKS_URL,
+        json={
+            "title": "Second task",
+            "priority": "high",
+        },
+        headers=headers,
+    )
+
+    response = await client.get(
+        TASKS_URL,
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+
+    tasks = response.json()
+
+    for task in tasks:
+        print(task["title"], task["created_at"])
+
+    assert tasks[0]["title"] == "Second task"
+    assert tasks[1]["title"] == "First task"
+
+
+@pytest.mark.asyncio
+async def test_get_tasks_oldest_first(client):
+    headers = await create_user_and_get_token(client)
+
+    await client.post(
+        TASKS_URL,
+        json={
+            "title": "First task",
+            "priority": "low",
+        },
+        headers=headers,
+    )
+
+    await client.post(
+        TASKS_URL,
+        json={
+            "title": "Second task",
+            "priority": "high",
+        },
+        headers=headers,
+    )
+
+    response = await client.get(
+        f"{TASKS_URL}?sort_order=oldest",
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+
+    tasks = response.json()
+
+    assert tasks[0]["title"] == "First task"
+    assert tasks[1]["title"] == "Second task"

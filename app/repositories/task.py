@@ -14,6 +14,7 @@ class TaskRepository:
         completed: bool | None,
         priority: str | None = None,
         sort_order: str = "newest",
+        search: str | None = None,
     ):
         statement = select(Task).where(Task.user_id == user_id)
 
@@ -22,6 +23,9 @@ class TaskRepository:
 
         if priority is not None:
             statement = statement.where(Task.priority == priority)
+
+        if search is not None:
+            statement = statement.where(Task.title.ilike(f"%{search}%"))
 
         if sort_order == "oldest":
             statement = statement.order_by(asc(Task.created_at))

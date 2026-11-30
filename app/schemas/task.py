@@ -90,4 +90,5 @@ class TaskResponse(BaseModel):
     priority: TaskPriority
     completed: bool
     due_date: datetime | None = None
+    created_at: datetime
     user_id: int
