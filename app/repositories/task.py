@@ -8,11 +8,16 @@ class TaskRepository:
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def get_all_tasks(self, user_id: int, completed: bool | None):
+    async def get_all_tasks(
+        self, user_id: int, completed: bool | None, priority: bool | None = None
+    ):
         statement = select(Task).where(Task.user_id == user_id)
 
         if completed is not None:
             statement = select(Task).where(Task.completed == completed)
+
+        if priority is not None:
+            statement = statement.where(Task.priority == priority)
 
         result = await self.db.execute(statement)
         tasks = result.scalars().all()
