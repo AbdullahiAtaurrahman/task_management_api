@@ -1,4 +1,4 @@
-from sqlalchemy import select, desc, asc
+from sqlalchemy import select, desc, asc, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Task
@@ -81,3 +81,15 @@ class TaskRepository:
         await self.db.commit()
 
         return True
+
+
+async def get_task_statistics(self, user_id: int):
+    statement = select(
+        func.count(Task.id).label("total_tasks"),
+        func.count(Task.id).filter(Task.completed.is_(True)).label("completed_tasks"),
+        func.count(Task.id).filter(Task.completed.is_(False)).label("pending_tasks"),
+    ).where(Task.user_id == user_id)
+
+    result = await self.db.execute(statement)
+
+    return result.one()

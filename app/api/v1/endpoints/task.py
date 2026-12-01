@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, status, HTTPException
+from fastapi import APIRouter, Depends, status, HTTPException, Query
 
 from app.services.task import TaskService
 from app.api.dependencies import get_task_service, get_current_user
@@ -25,8 +25,8 @@ async def get_tasks(
     priority: str | None = None,
     sort_order: str = "newest",
     search: str | None = None,
-    skip: int = 0,
-    limit: int = 10,
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=10, ge=1, le=100),
     service: TaskService = Depends(get_task_service),
     user: User = Depends(get_current_user),
 ):
@@ -84,3 +84,11 @@ async def delete_task(
             detail="Task not found",
         )
     return None
+
+
+@router.get("/statistics")
+async def get_task_statistics(
+    service: TaskService = Depends(get_task_service),
+    current_user: User = Depends(get_current_user),
+):
+    return await service.get_task_statistics(current_user.id)

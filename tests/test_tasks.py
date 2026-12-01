@@ -533,3 +533,81 @@ async def test_search_tasks_by_title(client):
 
     assert len(tasks) == 1
     assert tasks[0]["title"] == "Complete Python project"
+
+
+@pytest.mark.asyncio
+async def test_get_tasks_with_pagination(client):
+    headers = await create_user_and_get_token(client)
+
+    for i in range(5):
+        response = await client.post(
+            TASKS_URL,
+            json={
+                "title": f"Task {i}",
+                "priority": "medium",
+            },
+            headers=headers,
+        )
+        assert response.status_code == 201
+
+    response = await client.get(
+        f"{TASKS_URL}?skip=0&limit=2",
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()) == 2
+
+
+@pytest.mark.asyncio
+async def test_get_tasks_with_skip(client):
+    headers = await create_user_and_get_token(client)
+
+    for i in range(5):
+        response = await client.post(
+            TASKS_URL,
+            json={
+                "title": f"Task {i}",
+                "priority": "medium",
+            },
+            headers=headers,
+        )
+        assert response.status_code == 201
+
+    response = await client.get(
+        f"{TASKS_URL}?skip=2&limit=10",
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+
+    tasks = response.json()
+
+    assert len(tasks) == 3
+    assert tasks[0]["title"] == "Task 2"
+    assert tasks[1]["title"] == "Task 1"
+    assert tasks[2]["title"] == "Task 0"
+
+
+@pytest.mark.asyncio
+async def test_get_tasks_rejects_negative_skip(client):
+    headers = await create_user_and_get_token(client)
+
+    response = await client.get(
+        f"{TASKS_URL}?skip=-1",
+        headers=headers,
+    )
+
+    assert response.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_get_tasks_rejects_invalid_limit(client):
+    headers = await create_user_and_get_token(client)
+
+    response = await client.get(
+        f"{TASKS_URL}?limit=0",
+        headers=headers,
+    )
+
+    assert response.status_code == 422

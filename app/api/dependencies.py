@@ -12,7 +12,7 @@ from app.repositories.user import UserRepository
 from app.services.task import TaskService
 from app.services.user import UserService
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
 
 def get_task_repository(
