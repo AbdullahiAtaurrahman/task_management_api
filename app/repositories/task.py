@@ -82,14 +82,23 @@ class TaskRepository:
 
         return True
 
+    async def get_task_statistics(self, user_id: int):
+        statement = select(
+            func.count(Task.id).label("total_tasks"),
+            func.count(Task.id)
+            .filter(Task.completed.is_(True))
+            .label("completed_tasks"),
+            func.count(Task.id)
+            .filter(Task.completed.is_(False))
+            .label("pending_tasks"),
+        ).where(Task.user_id == user_id)
 
-async def get_task_statistics(self, user_id: int):
-    statement = select(
-        func.count(Task.id).label("total_tasks"),
-        func.count(Task.id).filter(Task.completed.is_(True)).label("completed_tasks"),
-        func.count(Task.id).filter(Task.completed.is_(False)).label("pending_tasks"),
-    ).where(Task.user_id == user_id)
+        result = await self.db.execute(statement)
 
-    result = await self.db.execute(statement)
+        row = result.one()
 
-    return result.one()
+        return {
+            "total_tasks": row.total_tasks,
+            "completed_tasks": row.completed_tasks,
+            "pending_tasks": row.pending_tasks,
+        }

@@ -20,6 +20,7 @@ class UserService:
 
     async def create_user(self, user_data: dict):
         data = user_data.copy()
+        data["email"] = data["email"].strip().lower()
         existing_email = await self.repository.get_user_by_email(data["email"])
 
         if existing_email:
@@ -49,6 +50,7 @@ class UserService:
         return user
 
     async def login_user(self, email: str, password: str):
+        email = email.strip().lower()
         user = await self.repository.get_user_by_email(email)
 
         if user is None:

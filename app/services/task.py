@@ -25,6 +25,9 @@ class TaskService:
             limit,
         )
 
+    async def get_task_statistics(self, user_id: int):
+        return await self.repository.get_task_statistics(user_id)
+
     async def get_task_by_id(self, task_id: int, user_id: int):
         return await self.repository.get_task_by_id(task_id, user_id)
 
@@ -36,6 +39,3 @@ class TaskService:
 
     async def delete_task(self, task_id: int, user_id: int):
         return await self.repository.delete_task(task_id, user_id)
-
-    async def get_task_statistics(self, user_id: int):
-        return await self.repository.get_task_statistics(user_id)
