@@ -611,3 +611,45 @@ async def test_get_tasks_rejects_invalid_limit(client):
     )
 
     assert response.status_code == 422
+
+
+async def test_get_task_statistics(client):
+    headers = await create_user_and_get_token(client)
+
+    # Create two tasks
+    await client.post(
+        TASKS_URL,
+        json={
+            "title": "Complete project",
+            "description": "Finish the API project",
+            "priority": "high",
+        },
+        headers=headers,
+    )
+
+    await client.post(
+        TASKS_URL,
+        json={
+            "title": "Read documentation",
+            "description": "Study FastAPI documentation",
+            "priority": "medium",
+        },
+        headers=headers,
+    )
+
+    # Mark the first task as completed
+    await client.patch(
+        f"{TASKS_URL}/1",
+        json={"completed": True},
+        headers=headers,
+    )
+
+    response = await client.get(
+        f"{TASKS_URL}/statistics",
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert response.json()["total_tasks"] == 2
+    assert response.json()["completed_tasks"] == 1
+    assert response.json()["pending_tasks"] == 1
