@@ -664,3 +664,56 @@ async def test_get_task_statistics(client):
     assert response.json()["total_tasks"] == 2
     assert response.json()["completed_tasks"] == 1
     assert response.json()["pending_tasks"] == 1
+
+
+@pytest.mark.asyncio
+async def test_task_statistics_are_user_specific(client):
+    # Create two different users
+    user_a_headers = await create_user_and_get_token(client)
+    user_b_headers = await create_user_and_get_token(client)
+
+    # User A creates two tasks
+    await client.post(
+        TASKS_URL,
+        json={"title": "User A Task 1", "priority": "high"},
+        headers=user_a_headers,
+    )
+
+    await client.post(
+        TASKS_URL,
+        json={"title": "User A Task 2", "priority": "medium"},
+        headers=user_a_headers,
+    )
+
+    # User B creates one task
+    await client.post(
+        TASKS_URL,
+        json={"title": "User B Task 1", "priority": "low"},
+        headers=user_b_headers,
+    )
+
+    # Get User A's statistics
+    response_a = await client.get(
+        f"{TASKS_URL}/statistics",
+        headers=user_a_headers,
+    )
+
+    # Get User B's statistics
+    response_b = await client.get(
+        f"{TASKS_URL}/statistics",
+        headers=user_b_headers,
+    )
+
+    assert response_a.status_code == 200
+    assert response_b.status_code == 200
+
+    assert response_a.json()["total_tasks"] == 2
+    assert response_b.json()["total_tasks"] == 1
+
+
+@pytest.mark.asyncio
+async def test_get_task_statistics_unauthenticated(client):
+    response = await client.get(f"{TASKS_URL}/statistics")
+
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Not authenticated"
