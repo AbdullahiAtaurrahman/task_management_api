@@ -613,11 +613,12 @@ async def test_get_tasks_rejects_invalid_limit(client):
     assert response.status_code == 422
 
 
+@pytest.mark.asyncio
 async def test_get_task_statistics(client):
     headers = await create_user_and_get_token(client)
 
     # Create two tasks
-    await client.post(
+    first_task = await client.post(
         TASKS_URL,
         json={
             "title": "Complete project",
@@ -627,13 +628,23 @@ async def test_get_task_statistics(client):
         headers=headers,
     )
 
-    await client.post(
+    second_task = await client.post(
         TASKS_URL,
         json={
             "title": "Read documentation",
             "description": "Study FastAPI documentation",
             "priority": "medium",
         },
+        headers=headers,
+    )
+
+    # Get the first task's actual ID
+    first_task_id = first_task.json()["id"]
+
+    # Mark the first task as completed
+    await client.patch(
+        f"{TASKS_URL}/{first_task_id}",
+        json={"completed": True},
         headers=headers,
     )
 
