@@ -29,7 +29,7 @@ async def create_category(
     return await service.create_category(category_data.name, current_user.id)
 
 
-@router.get("", response_model=CategoryResponse, status_code=status.HTTP_200_OK)
+@router.get("", response_model=list[CategoryResponse], status_code=status.HTTP_200_OK)
 async def get_categories(
     service: CategoryService = Depends(get_category_service),
     current_user: User = Depends(get_current_user),

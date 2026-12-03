@@ -57,3 +57,74 @@ async def test_create_category(client):
     assert response.json()["name"] == "Work"
     assert "id" in response.json()
     assert "user_id" in response.json()
+
+
+@pytest.mark.asyncio
+async def test_get_categories(client):
+    headers = await create_user_and_get_token(client)
+
+    await client.post(
+        CATEGORIES_URL,
+        json={"name": "Work"},
+        headers=headers,
+    )
+
+    await client.post(
+        CATEGORIES_URL,
+        json={"name": "Personal"},
+        headers=headers,
+    )
+
+    response = await client.get(
+        CATEGORIES_URL,
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()) == 2
+    assert response.json()[0]["name"] == "Work"
+    assert response.json()[1]["name"] == "Personal"
+
+
+@pytest.mark.asyncio
+async def test_get_category_by_id(client):
+    headers = await create_user_and_get_token(client)
+
+    create_response = await client.post(
+        CATEGORIES_URL,
+        json={"name": "Work"},
+        headers=headers,
+    )
+
+    category_id = create_response.json()["id"]
+
+    response = await client.get(
+        f"{CATEGORIES_URL}/{category_id}",
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert response.json()["id"] == category_id
+    assert response.json()["name"] == "Work"
+
+
+@pytest.mark.asyncio
+async def test_user_cannot_access_another_users_category(client):
+    user1_headers = await create_user_and_get_token(client)
+    user2_headers = await create_user_and_get_token(client)
+
+    create_response = await client.post(
+        CATEGORIES_URL,
+        json={"name": "Private"},
+        headers=user1_headers,
+    )
+
+    category_id = create_response.json()["id"]
+
+    response = await client.get(
+        f"{CATEGORIES_URL}/{category_id}",
+        headers=user2_headers,
+    )
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == f"Category with ID {category_id} not found"
