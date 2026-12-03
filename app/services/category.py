@@ -10,7 +10,7 @@ class CategoryService:
     async def create_category(self, name: str, user_id: int):
         return await self.repository.create_category(name, user_id)
 
-    async def get_category(self, user_id: int):
+    async def get_categories(self, user_id: int):
         return await self.repository.get_categories(user_id)
 
     async def get_category_by_id(self, category_id: int, user_id: int):
