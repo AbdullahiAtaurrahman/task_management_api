@@ -35,9 +35,20 @@ async def get_categories(
     return await service.get_categories(current_user.id)
 
 
-@router.get("", response_model=CategoryResponse, status_code=status.HTTP_200_OK)
+@router.get(
+    "/{category_id}", response_model=CategoryResponse, status_code=status.HTTP_200_OK
+)
 async def get_category_by_id(
+    category_id: int,
     service: CategoryService = Depends(get_category_service),
     current_user: User = Depends(get_current_user),
 ):
-    return await service.get_category_by_id(current_user.id)
+    category = await service.get_category_by_id(category_id, current_user.id)
+
+    if category is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Category with ID {category_id} not found",
+        )
+
+    return category
