@@ -7,7 +7,7 @@ from app.services.category import CategoryService
 from app.schemas.category import CategoryCreate, CategoryResponse
 from app.api.dependencies import get_current_user
 
-router = APIRouter()
+router = APIRouter(prefix="/categories", tags=["Categories"])
 
 
 def get_category_service(session: AsyncSession = Depends(get_db)):
