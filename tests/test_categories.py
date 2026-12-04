@@ -128,3 +128,23 @@ async def test_user_cannot_access_another_users_category(client):
 
     assert response.status_code == 404
     assert response.json()["detail"] == f"Category with ID {category_id} not found"
+
+
+@pytest.mark.asyncio
+async def test_user_cannot_create_duplicate_category(client):
+    headers = await create_user_and_get_token(client)
+
+    first_response = await client.post(
+        CATEGORIES_URL,
+        json={"name": "Work"},
+        headers=headers,
+    )
+
+    second_response = await client.post(
+        CATEGORIES_URL,
+        json={"name": "Work"},
+        headers=headers,
+    )
+
+    assert first_response.status_code == 201
+    assert second_response.status_code == 409

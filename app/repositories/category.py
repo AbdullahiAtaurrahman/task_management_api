@@ -1,5 +1,6 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.exc import IntegrityError
 
 from app.models.category import Category
 
@@ -16,10 +17,15 @@ class CategoryRepository:
         )
 
         self.db.add(category)
-        await self.db.flush()
-        await self.db.refresh(category)
+        try:
+            await self.db.flush()
+            await self.db.refresh(category)
 
-        return category
+            return category
+
+        except IntegrityError:
+            await self.db.rollback()
+            raise
 
     async def get_categories(self, user_id: int):
         statement = select(Category).where(Category.user_id == user_id)

@@ -15,6 +15,7 @@ class TaskCreate(BaseModel):
     priority: TaskPriority
     completed: bool = False
     due_date: datetime | None = None
+    category_id: int | None = None
 
     @field_validator("title")
     @classmethod
@@ -45,6 +46,7 @@ class TaskUpdate(BaseModel):
     priority: TaskPriority | None = None
     completed: bool | None = None
     due_date: datetime | None = None
+    category_id: int | None = None
 
     @model_validator(mode="before")
     @classmethod
@@ -90,5 +92,6 @@ class TaskResponse(BaseModel):
     priority: TaskPriority
     completed: bool
     due_date: datetime | None = None
+    category_id: int | None
     created_at: datetime
     user_id: int
