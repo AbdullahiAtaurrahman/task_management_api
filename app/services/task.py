@@ -1,9 +1,13 @@
+from fastapi import HTTPException, status
+from app.repositories.category import CategoryRepository
+
 from app.repositories.task import TaskRepository
 
 
 class TaskService:
     def __init__(self, repository: TaskRepository):
         self.repository = repository
+        self.category_repository = CategoryRepository(repository.db)
 
     async def get_all_tasks(
         self,

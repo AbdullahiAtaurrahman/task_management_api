@@ -1,3 +1,6 @@
+from fastapi import HTTPException, status
+from app.repositories.category import CategoryRepository
+
 from sqlalchemy import select, desc, asc, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
