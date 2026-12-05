@@ -717,3 +717,31 @@ async def test_get_task_statistics_unauthenticated(client):
 
     assert response.status_code == 401
     assert response.json()["detail"] == "Not authenticated"
+
+
+@pytest.mark.asyncio
+async def test_create_task_with_category(client):
+    headers = await create_user_and_get_token(client)
+
+    category_response = await client.post(
+        "/api/v1/categories",
+        json={"name": "Work"},
+        headers=headers,
+    )
+
+    assert category_response.status_code == 201
+
+    category_id = category_response.json()["id"]
+
+    task_response = await client.post(
+        TASKS_URL,
+        json={
+            "title": "Complete project",
+            "priority": "high",
+            "category_id": category_id,
+        },
+        headers=headers,
+    )
+
+    assert task_response.status_code == 201
+    assert task_response.json()["category_id"] == category_id
