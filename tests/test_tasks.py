@@ -745,3 +745,108 @@ async def test_create_task_with_category(client):
 
     assert task_response.status_code == 201
     assert task_response.json()["category_id"] == category_id
+
+
+@pytest.mark.asyncio
+async def test_user_cannot_assign_another_users_category(client):
+    user_a_headers = await create_user_and_get_token(client)
+    user_b_headers = await create_user_and_get_token(client)
+
+    category_response = await client.post(
+        "/api/v1/categories",
+        json={"name": "Private"},
+        headers=user_a_headers,
+    )
+
+    category_id = category_response.json()["id"]
+
+    task_response = await client.post(
+        TASKS_URL,
+        json={
+            "title": "Attempt to use another user's category",
+            "priority": "high",
+            "category_id": category_id,
+        },
+        headers=user_b_headers,
+    )
+
+    assert task_response.status_code == 404
+    assert task_response.json()["detail"] == "Category not found"
+
+
+@pytest.mark.asyncio
+async def test_update_task_category(client):
+    headers = await create_user_and_get_token(client)
+
+    # Create two categories
+    first_category = await client.post(
+        "/api/v1/categories",
+        json={"name": "Work"},
+        headers=headers,
+    )
+
+    second_category = await client.post(
+        "/api/v1/categories",
+        json={"name": "Personal"},
+        headers=headers,
+    )
+
+    first_category_id = first_category.json()["id"]
+    second_category_id = second_category.json()["id"]
+
+    # Create a task with the first category
+    task_response = await client.post(
+        TASKS_URL,
+        json={
+            "title": "Complete assignment",
+            "priority": "medium",
+            "category_id": first_category_id,
+        },
+        headers=headers,
+    )
+
+    task_id = task_response.json()["id"]
+
+    # Update the task to the second category
+    update_response = await client.patch(
+        f"{TASKS_URL}/{task_id}",
+        json={"category_id": second_category_id},
+        headers=headers,
+    )
+
+    assert update_response.status_code == 200
+    assert update_response.json()["category_id"] == second_category_id
+
+
+@pytest.mark.asyncio
+async def test_remove_category_from_task(client):
+    headers = await create_user_and_get_token(client)
+
+    category_response = await client.post(
+        "/api/v1/categories",
+        json={"name": "Work"},
+        headers=headers,
+    )
+
+    category_id = category_response.json()["id"]
+
+    task_response = await client.post(
+        TASKS_URL,
+        json={
+            "title": "Finish documentation",
+            "priority": "medium",
+            "category_id": category_id,
+        },
+        headers=headers,
+    )
+
+    task_id = task_response.json()["id"]
+
+    update_response = await client.patch(
+        f"{TASKS_URL}/{task_id}",
+        json={"category_id": None},
+        headers=headers,
+    )
+
+    assert update_response.status_code == 200
+    assert update_response.json()["category_id"] is None
