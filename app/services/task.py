@@ -36,10 +36,36 @@ class TaskService:
         return await self.repository.get_task_by_id(task_id, user_id)
 
     async def create_task(self, user_id: int, task_data: dict):
+        await self.validate_category(
+            task_data.get("category_id"),
+            user_id,
+        )
+
         return await self.repository.create_task(user_id, task_data)
 
     async def update_task(self, task_id: int, task_data: dict, user_id: int):
+        if "category_id" in task_data:
+            await self.validate_category(
+                task_data.get("category_id"),
+                user_id,
+            )
+
         return await self.repository.update_task(task_id, task_data, user_id)
 
     async def delete_task(self, task_id: int, user_id: int):
         return await self.repository.delete_task(task_id, user_id)
+
+    async def validate_category(self, category_id: int | None, user_id: int):
+        if category_id is None:
+            return
+
+        category = await self.category_repository.get_category_by_id(
+            category_id,
+            user_id,
+        )
+
+        if category is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Category not found",
+            )
