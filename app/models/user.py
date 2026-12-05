@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from app.models.task import Task
     from app.models.category import Category
+    from app.models.tag import Tag
 
 
 class User(Base):
@@ -22,3 +23,4 @@ class User(Base):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     tasks: Mapped[list["Task"]] = relationship(back_populates="user")
     categories: Mapped[list["Category"]] = relationship(back_populates="user")
+    tags: Mapped[list["Tag"]] = relationship(back_populates="user")
