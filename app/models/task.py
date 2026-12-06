@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from app.models.user import User
+    from app.models.tag import Tag
     from app.models.category import Category
 
 
@@ -42,6 +43,8 @@ class Task(Base):
     category_id: Mapped[int | None] = mapped_column(
         ForeignKey("categories.id"), nullable=True, index=True
     )
-
     user: Mapped["User"] = relationship(back_populates="tasks")
     category: Mapped["Category"] = relationship(back_populates="tasks")
+    tags: Mapped[list["Tag"]] = relationship(
+        secondary="task_tags", back_populates="tasks"
+    )
