@@ -1,0 +1,38 @@
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models.tag import Tag
+
+
+class TagRepository:
+    def __init__(self, db: AsyncSession):
+        self.db = db
+
+    async def create_tag(self, name: str, user_id: int):
+        tag = Tag(
+            name=name,
+            user_id=user_id,
+        )
+
+        self.db.add(tag)
+        await self.db.flush()
+        await self.db.refresh(tag)
+
+        return tag
+
+    async def get_tags(self, user_id: int):
+        statement = select(Tag).where(Tag.user_id == user_id)
+
+        result = await self.db.execute(statement)
+
+        return result.scalars().all()
+
+    async def get_tag_by_id(self, tag_id: int, user_id: int):
+        statement = select(Tag).where(
+            Tag.id == tag_id,
+            Tag.user_id == user_id,
+        )
+
+        result = await self.db.execute(statement)
+
+        return result.scalar_one_or_none()
