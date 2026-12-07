@@ -8,7 +8,10 @@ from app.schemas.tag import TagCreate, TagResponse
 from app.services.tag import TagService
 from app.api.dependencies import get_current_user
 
-router = APIRouter()
+router = APIRouter(
+    prefix="/tags",
+    tags=["Tags"],
+)
 
 
 def get_tag_service(session: AsyncSession = Depends(get_db)):
