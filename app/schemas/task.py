@@ -16,6 +16,7 @@ class TaskCreate(BaseModel):
     completed: bool = False
     due_date: datetime | None = None
     category_id: int | None = None
+    tag_ids: list[int] = Field(default_factory=list)
 
     @field_validator("title")
     @classmethod
@@ -47,6 +48,7 @@ class TaskUpdate(BaseModel):
     completed: bool | None = None
     due_date: datetime | None = None
     category_id: int | None = None
+    tag_ids: list[int] | None = None
 
     @model_validator(mode="before")
     @classmethod
@@ -95,3 +97,4 @@ class TaskResponse(BaseModel):
     category_id: int | None
     created_at: datetime
     user_id: int
+    tag_ids: list[int]
