@@ -1,6 +1,8 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from sqlalchemy.exc import IntegrityError
+
 from app.models.tag import Tag
 
 
@@ -15,10 +17,16 @@ class TagRepository:
         )
 
         self.db.add(tag)
-        await self.db.flush()
-        await self.db.refresh(tag)
 
-        return tag
+        try:
+            await self.db.flush()
+            await self.db.refresh(tag)
+
+            return tag
+
+        except IntegrityError:
+            await self.db.rollback()
+            raise
 
     async def get_tags(self, user_id: int):
         statement = select(Tag).where(Tag.user_id == user_id)
