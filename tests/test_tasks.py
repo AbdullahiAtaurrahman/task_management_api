@@ -850,3 +850,68 @@ async def test_remove_category_from_task(client):
 
     assert update_response.status_code == 200
     assert update_response.json()["category_id"] is None
+
+
+@pytest.mark.asyncio
+async def test_create_task_with_tags(client):
+    headers = await create_user_and_get_token(client)
+
+    # Create two tags
+    first_tag = await client.post(
+        "/api/v1/tags",
+        json={"name": "Urgent"},
+        headers=headers,
+    )
+
+    second_tag = await client.post(
+        "/api/v1/tags",
+        json={"name": "Work"},
+        headers=headers,
+    )
+
+    tag_ids = [
+        first_tag.json()["id"],
+        second_tag.json()["id"],
+    ]
+
+    # Create a task with both tags
+    task_data = valid_task_data()
+    task_data["tag_ids"] = tag_ids
+
+    response = await client.post(
+        TASKS_URL,
+        json=task_data,
+        headers=headers,
+    )
+
+    assert response.status_code == 201
+
+    data = response.json()
+
+    assert set(data["tag_ids"]) == set(tag_ids)
+
+
+@pytest.mark.asyncio
+async def test_create_task_with_another_users_tag_fails(client):
+    user_one_headers = await create_user_and_get_token(client)
+    user_two_headers = await create_user_and_get_token(client)
+
+    tag_response = await client.post(
+        "/api/v1/tags",
+        json={"name": "Private"},
+        headers=user_one_headers,
+    )
+
+    tag_id = tag_response.json()["id"]
+
+    task_data = valid_task_data()
+    task_data["tag_ids"] = [tag_id]
+
+    response = await client.post(
+        TASKS_URL,
+        json=task_data,
+        headers=user_two_headers,
+    )
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "One or more tags were not found"

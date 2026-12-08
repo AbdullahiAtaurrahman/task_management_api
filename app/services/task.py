@@ -43,9 +43,9 @@ class TaskService:
             user_id,
         )
 
-        tag_ids = task_data.pop("tags_ids", [])
+        tag_ids = task_data.pop("tag_ids", [])
 
-        tags = await self.tag_repository.get_tag_by_ids(
+        tags = await self.tag_repository.get_tags_by_ids(
             tag_ids,
             user_id,
         )

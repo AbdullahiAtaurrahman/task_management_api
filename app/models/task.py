@@ -46,5 +46,11 @@ class Task(Base):
     user: Mapped["User"] = relationship(back_populates="tasks")
     category: Mapped["Category"] = relationship(back_populates="tasks")
     tags: Mapped[list["Tag"]] = relationship(
-        secondary="task_tags", back_populates="tasks"
+        secondary="task_tags",
+        back_populates="tasks",
+        lazy="selectin",
     )
+
+    @property
+    def tag_ids(self) -> list[int]:
+        return [tag.id for tag in self.tags]
