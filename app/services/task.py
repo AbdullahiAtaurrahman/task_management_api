@@ -67,8 +67,8 @@ class TaskService:
 
         tags = None
 
-        if "tags_ids" in tags:
-            tag_ids = task_data.pop("tags_ids")
+        if "tag_ids" in task_data:
+            tag_ids = task_data.pop("tag_ids")
 
             tags = await self.tag_repository.get_tags_by_ids(tag_ids, user_id)
             if len(tags) != len(set(tag_ids)):
