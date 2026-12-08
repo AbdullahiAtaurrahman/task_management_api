@@ -44,3 +44,10 @@ class TagRepository:
         result = await self.db.execute(statement)
 
         return result.scalar_one_or_none()
+
+    async def get_tag_by_ids(self, tag_ids: list[int], user_id: int):
+        statement = select(Tag).where(Tag.id.in_(tag_ids), Tag.user_id == user_id)
+
+        result = await self.db.execute(statement)
+
+        return result.scalars().all()

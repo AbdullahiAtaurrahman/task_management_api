@@ -1,6 +1,3 @@
-from fastapi import HTTPException, status
-from app.repositories.category import CategoryRepository
-
 from sqlalchemy import select, desc, asc, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -52,8 +49,12 @@ class TaskRepository:
         task = result.scalar_one_or_none()
         return task
 
-    async def create_task(self, user_id: int, task_data: dict):
-        task = Task(**task_data, user_id=user_id)
+    async def create_task(self, user_id: int, task_data: dict, tags: list):
+        task = Task(
+            **task_data,
+            user_id=user_id,
+            tags=tags,
+        )
 
         self.db.add(task)
         await self.db.commit()
