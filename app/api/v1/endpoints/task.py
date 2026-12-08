@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, status, HTTPException, Query
 from app.services.task import TaskService
 from app.api.dependencies import get_task_service, get_current_user
 from app.models.user import User
-from app.schemas.task import TaskResponse, TaskCreate, TaskUpdate
+from app.schemas.task import TaskResponse, TaskCreate, TaskUpdate, TaskPriority
 
 router = APIRouter(prefix="/tasks", tags=["tasks"])
 
@@ -30,7 +30,7 @@ async def get_task_statistics(
 @router.get("", response_model=list[TaskResponse], status_code=status.HTTP_200_OK)
 async def get_tasks(
     completed: bool | None = None,
-    priority: str | None = None,
+    priority: TaskPriority | None = None,
     sort_order: str = "newest",
     search: str | None = None,
     skip: int = Query(default=0, ge=0),

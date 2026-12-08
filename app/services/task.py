@@ -16,7 +16,7 @@ class TaskService:
         user_id: int,
         completed: bool | None = None,
         priority: str | None = None,
-        sort_order: str = "newset",
+        sort_order: str = "newest",
         search: str | None = None,
         skip: int = 0,
         limit: int = 10,

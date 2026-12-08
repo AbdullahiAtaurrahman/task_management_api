@@ -983,3 +983,160 @@ async def test_remove_all_tags_from_task(client):
 
     assert update_response.status_code == 200
     assert update_response.json()["tag_ids"] == []
+
+
+@pytest.mark.asyncio
+async def test_filter_tasks_with_invalid_priority(client):
+    headers = await create_user_and_get_token(client)
+
+    response = await client.get(
+        TASKS_URL,
+        params={"priority": "urgent"},
+        headers=headers,
+    )
+
+    assert response.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_filter_tasks_by_completed_status(client):
+    headers = await create_user_and_get_token(client)
+
+    task_data = valid_task_data()
+    task_data["completed"] = True
+
+    await client.post(
+        TASKS_URL,
+        json=task_data,
+        headers=headers,
+    )
+
+    response = await client.get(
+        TASKS_URL,
+        params={"completed": True},
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+    assert response.json()[0]["completed"] is True
+
+
+@pytest.mark.asyncio
+async def test_filter_tasks_by_priority(client):
+    headers = await create_user_and_get_token(client)
+
+    task_data = valid_task_data()
+    task_data["priority"] = "high"
+
+    await client.post(
+        TASKS_URL,
+        json=task_data,
+        headers=headers,
+    )
+
+    response = await client.get(
+        TASKS_URL,
+        params={"priority": "high"},
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+    assert response.json()[0]["priority"] == "high"
+
+
+@pytest.mark.asyncio
+async def test_search_tasks_by_title(client):
+    headers = await create_user_and_get_token(client)
+
+    task_data = valid_task_data()
+    task_data["title"] = "Complete FastAPI project"
+
+    await client.post(
+        TASKS_URL,
+        json=task_data,
+        headers=headers,
+    )
+
+    response = await client.get(
+        TASKS_URL,
+        params={"search": "FastAPI"},
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+    assert "FastAPI" in response.json()[0]["title"]
+
+
+@pytest.mark.asyncio
+async def test_sort_tasks_oldest_first(client):
+    headers = await create_user_and_get_token(client)
+
+    first_task = valid_task_data()
+    first_task["title"] = "First task"
+
+    second_task = valid_task_data()
+    second_task["title"] = "Second task"
+
+    await client.post(TASKS_URL, json=first_task, headers=headers)
+    await client.post(TASKS_URL, json=second_task, headers=headers)
+
+    response = await client.get(
+        TASKS_URL,
+        params={"sort_order": "oldest"},
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert response.json()[0]["title"] == "First task"
+    assert response.json()[1]["title"] == "Second task"
+
+
+@pytest.mark.asyncio
+async def test_limit_tasks(client):
+    headers = await create_user_and_get_token(client)
+
+    for number in range(3):
+        task_data = valid_task_data()
+        task_data["title"] = f"Task {number}"
+
+        await client.post(
+            TASKS_URL,
+            json=task_data,
+            headers=headers,
+        )
+
+    response = await client.get(
+        TASKS_URL,
+        params={"limit": 2},
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()) == 2
+
+
+@pytest.mark.asyncio
+async def test_skip_tasks(client):
+    headers = await create_user_and_get_token(client)
+
+    for number in range(3):
+        task_data = valid_task_data()
+        task_data["title"] = f"Task {number}"
+
+        await client.post(
+            TASKS_URL,
+            json=task_data,
+            headers=headers,
+        )
+
+    response = await client.get(
+        TASKS_URL,
+        params={"skip": 2},
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
