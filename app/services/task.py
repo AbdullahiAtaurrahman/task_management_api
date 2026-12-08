@@ -2,12 +2,14 @@ from fastapi import HTTPException, status
 from app.repositories.category import CategoryRepository
 
 from app.repositories.task import TaskRepository
+from app.repositories.tag import TagRepository
 
 
 class TaskService:
     def __init__(self, repository: TaskRepository):
         self.repository = repository
         self.category_repository = CategoryRepository(repository.db)
+        self.tag_repository = TagRepository(repository.db)
 
     async def get_all_tasks(
         self,
@@ -41,7 +43,20 @@ class TaskService:
             user_id,
         )
 
-        return await self.repository.create_task(user_id, task_data)
+        tag_ids = task_data.pop("tags_ids", [])
+
+        tags = await self.tag_repository.get_tag_by_ids(
+            tag_ids,
+            user_id,
+        )
+
+        if len(tags) != len(set(tag_ids)):
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="One or more tags were not found",
+            )
+
+        return await self.repository.create_task(user_id, task_data, tags)
 
     async def update_task(self, task_id: int, task_data: dict, user_id: int):
         if "category_id" in task_data:
