@@ -1140,3 +1140,38 @@ async def test_skip_tasks(client):
 
     assert response.status_code == 200
     assert len(response.json()) == 1
+
+
+@pytest.mark.asyncio
+async def test_combine_task_filters(client):
+    headers = await create_user_and_get_token(client)
+
+    task_data = valid_task_data()
+    task_data["completed"] = True
+    task_data["priority"] = "high"
+    task_data["title"] = "Important completed task"
+
+    await client.post(
+        TASKS_URL,
+        json=task_data,
+        headers=headers,
+    )
+
+    response = await client.get(
+        TASKS_URL,
+        params={
+            "completed": True,
+            "priority": "high",
+            "search": "Important",
+        },
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+
+    task = response.json()[0]
+
+    assert task["completed"] is True
+    assert task["priority"] == "high"
+    assert "Important" in task["title"]
