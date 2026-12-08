@@ -62,13 +62,18 @@ class TaskRepository:
 
         return task
 
-    async def update_task(self, task_id: int, task_data: dict, user_id: int):
+    async def update_task(
+        self, task_id: int, task_data: dict, user_id: int, tags: list | None = None
+    ):
         task = await self.get_task_by_id(task_id, user_id)
         if task is None:
             return None
 
         for key, value in task_data.items():
             setattr(task, key, value)
+
+        if tags is not None:
+            task.tags = tags
 
         await self.db.commit()
         await self.db.refresh(task)

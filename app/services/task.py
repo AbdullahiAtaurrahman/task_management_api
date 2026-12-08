@@ -65,7 +65,19 @@ class TaskService:
                 user_id,
             )
 
-        return await self.repository.update_task(task_id, task_data, user_id)
+        tags = None
+
+        if "tags_ids" in tags:
+            tag_ids = task_data.pop("tags_ids")
+
+            tags = await self.tag_repository.get_tags_by_ids(tag_ids, user_id)
+            if len(tags) != len(set(tag_ids)):
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="one or more tags were not found",
+                )
+
+        return await self.repository.update_task(task_id, task_data, user_id, tags)
 
     async def delete_task(self, task_id: int, user_id: int):
         return await self.repository.delete_task(task_id, user_id)
