@@ -14,7 +14,7 @@ def get_user_profile_service(db: AsyncSession = Depends(get_db)):
     return UserProfileService(db)
 
 
-router = APIRouter(prefix="user_profile", tags=["User_profiles"])
+router = APIRouter(prefix="/Users/me", tags=["User Profile"])
 
 
 @router.get("", response_model=UserProfileResponse)
