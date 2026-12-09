@@ -19,14 +19,6 @@ async def create_task(
     return result
 
 
-@router.get("/statistics")
-async def get_task_statistics(
-    service: TaskService = Depends(get_task_service),
-    current_user: User = Depends(get_current_user),
-):
-    return await service.get_task_statistics(current_user.id)
-
-
 @router.get("", response_model=list[TaskResponse], status_code=status.HTTP_200_OK)
 async def get_tasks(
     completed: bool | None = None,

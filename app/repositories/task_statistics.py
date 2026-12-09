@@ -34,3 +34,26 @@ class TaskStatisticsRepository:
         result = await self.db.execute(statement)
 
         return result.scalar_one()
+
+    async def get_high_priority_tasks(self, user_id: int):
+        statement = select(func.count(Task.id)).where(
+            Task.user_id == user_id,
+            Task.priority == "high",
+        )
+
+        result = await self.db.execute(statement)
+
+        return result.scalar_one()
+
+    async def get_statistics(self, user_id: int):
+        total = await self.get_total_tasks(user_id)
+        completed = await self.get_completed_tasks(user_id)
+        pending = await self.get_pending_tasks(user_id)
+        high_priority = await self.get_high_priority_tasks(user_id)
+
+        return {
+            "total_tasks": total,
+            "completed_tasks": completed,
+            "pending_tasks": pending,
+            "high_priority_tasks": high_priority,
+        }
