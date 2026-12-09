@@ -6,7 +6,7 @@ from app.database import get_db
 from app.models.user import User
 from app.api.dependencies import get_current_user
 
-from app.schemas.user_profile import (UserProfileResponse, UserProfileUpdate)
+from app.schemas.user_profile import UserProfileResponse, UserProfileUpdate
 from app.services.user_profile import UserProfileService
 
 
@@ -17,7 +17,7 @@ def get_user_profile_service(db: AsyncSession = Depends(get_db)):
 router = APIRouter(prefix="user_profile", tags=["User_profiles"])
 
 
-@router.get("", response_model=)
+@router.get("", response_model=UserProfileResponse)
 async def get_user_profile(
     service: UserProfileService = Depends(get_user_profile_service),
     current_user: User = Depends(get_current_user),
@@ -27,9 +27,10 @@ async def get_user_profile(
 
 @router.patch("", response_model=UserProfileResponse)
 async def update_user_profile(
-    profile_data:UserProfileUpdate,
+    profile_data: UserProfileUpdate,
     service: UserProfileService = Depends(get_user_profile_service),
-    current_user :User=Depends(get_current_user)):
+    current_user: User = Depends(get_current_user),
+):
 
     update_data = profile_data.model_dump(exclude_unset=True)
 
