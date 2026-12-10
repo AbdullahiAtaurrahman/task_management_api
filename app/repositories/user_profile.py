@@ -18,7 +18,7 @@ class UserProfileReposiroty:
 
     async def update_profile(self, user_id: int, update_data: dict):
 
-        user = self.get_profile(user_id)
+        user = await self.get_profile(user_id)
 
         if user is None:
             return None
