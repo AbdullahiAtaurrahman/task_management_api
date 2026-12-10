@@ -87,3 +87,31 @@ async def client(db_session):
         yield test_client
 
     app.dependency_overrides.clear()
+
+
+@pytest_asyncio.fixture(loop_scope="session")
+async def authenticated_client(client):
+    # Register a test user
+    await client.post(
+        "/api/v1/auth/register",
+        json={
+            "username": "profile_test_user",
+            "email": "profile_test@example.com",
+            "password": "TestPassword123!",
+        },
+    )
+
+    # Log in
+    login_response = await client.post(
+        "/api/v1/auth/login",
+        data={
+            "username": "profile_test@example.com",
+            "password": "TestPassword123!",
+        },
+    )
+
+    token = login_response.json()["access_token"]
+
+    client.headers["Authorization"] = f"Bearer {token}"
+
+    return client

@@ -1,5 +1,9 @@
-def test_get_user_profile(client):
-    response = client.get("/api/v1/users/me")
+import pytest
+
+
+@pytest.mark.asyncio
+async def test_get_user_profile(authenticated_client):
+    response = await authenticated_client.get("/api/v1/Users/me")
 
     assert response.status_code == 200
 
@@ -10,9 +14,10 @@ def test_get_user_profile(client):
     assert "email" in data
 
 
-def test_update_user_profile(client):
-    response = client.patch(
-        "/api/v1/users/me",
+@pytest.mark.asyncio
+async def test_update_user_profile(authenticated_client):
+    response = await authenticated_client.patch(
+        "/api/v1/Users/me",
         json={"username": "updated_username"},
     )
 
