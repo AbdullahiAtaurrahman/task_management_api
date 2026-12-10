@@ -9,3 +9,9 @@ Active.ps1
 .env
 .env.*
 !.env.example 
+
+
+# Cache secrets
+
+__pycache__/
+.pytest_cache/
