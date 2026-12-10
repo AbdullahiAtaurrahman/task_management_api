@@ -3,15 +3,24 @@ venv/
 .venv/
 env/
 ENV/
-Active.ps1
 
-# Environment Variables and Secrets (CRITICAL)
+# Environment variables and secrets
 .env
 .env.*
-!.env.example 
+!.env.example
 
-
-# Cache secrets
-
+# Python cache
 __pycache__/
+*.py[cod]
+
+# Testing
 .pytest_cache/
+.coverage
+htmlcov/
+
+# IDE
+.vscode/
+.idea/
+
+# Database files
+*.db
